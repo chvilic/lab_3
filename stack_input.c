@@ -9,6 +9,10 @@ typedef struct tag_obj {
 
 OBJ* push(OBJ* top, int data) {
     OBJ* ptr = malloc(sizeof(OBJ));
+    if (ptr == NULL) {
+        printf("АЛЯЯЯЯРМ: Закончилась оперативка!\n");
+        exit(1);
+    }
     ptr->data = data;
     ptr->next = top;
     return ptr;
@@ -61,4 +65,3 @@ OBJ* stack() {
     OBJ* top = NULL;
     return top;
 }
-
