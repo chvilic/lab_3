@@ -8,52 +8,50 @@
 
 double tries_merge(int counts) {
     OBJ* top = stack();
-    long long limit = 1;
-    for (int i = 0; i < counts; i++) {
-        limit *= 10;
-    }
-    if (limit > 1000000) limit = 1000000; 
-    for (long long i = 0; i < limit; i++) {
+    
+    for (long long i = 0; i < counts; i++) {
         int random_number = rand();
-        top = push(top, (int)(random_number % (limit - 1) + 1)); 
+        top = push(top, (int)(random_number % (counts - 1) + 1)); 
     }
-    clock_t start_time = clock();
+    double start_time = clock();
     OBJ* sort = split_and_merge(top);
-    clock_t end_time = clock();
-    double elapsed_time = (double)(end_time - start_time) / CLOCKS_PER_SEC;
-    to_file(sort, elapsed_time);
+    double end_time = clock();
+    double time = 1000.0 * (double)(end_time - start_time) / CLOCKS_PER_SEC;
     clean_stack(sort);
-    return elapsed_time;
+    return time;
 }
 double tries_sort_direction(int counts) {
     OBJ* top = stack();
-    long long limit = 1;
-    for (int i = 0; i < counts; i++) {
-        limit *= 10;
-    }
-    if (limit > 1000000) limit = 1000000; 
-    for (long long i = 0; i < limit; i++) {
+        for (long long i = 0; i < counts; i++) {
         int random_number = rand();
-        top = push(top, (int)(random_number % (limit - 1) + 1)); 
+        top = push(top, (int)(random_number % (counts - 1) + 1)); 
     }
-    clock_t start_time = clock();
+    double start_time = clock();
     OBJ* sort = sort_direct_connection(top);
-    clock_t end_time = clock();
-    double elapsed_time = (double)(end_time - start_time) / CLOCKS_PER_SEC;
-    to_file(sort, elapsed_time);
+    double end_time = clock();
+    double time = 1000.0 * (double)(end_time - start_time) / CLOCKS_PER_SEC;
     clean_stack(sort);
-    return elapsed_time;
+    return time;
 }
 void clean_input(void) {
     char buf[BUFFER];
     fgets(buf, sizeof(buf), stdin);
 }
-int stack_len(const OBJ* top) {
+int stack_len(OBJ** top) {
     int n = 0;
-    while (top) {
+    OBJ* temporary = NULL;
+
+    while (*top != NULL) {
+        temporary = push(temporary, (*top)->data);
+        *top = pop(*top);
         n++;
-        top = top->next;
     }
+
+    while (temporary != NULL) {
+        *top = push(*top, temporary->data);
+        temporary = pop(temporary);
+    }
+
     return n;
 }
 int main() {
@@ -89,7 +87,8 @@ int main() {
         /* Добавление чисел в стек*/
         OBJ* top = stack();
         if (strcmp(mode, "2") == 0) {
-            printf("Вводите числа для добавления их в стек\n");
+            int count = 0;
+            printf("Введите числа через пробел и нажмите Enter\n");
             while (1) {
                 c = getchar();
                 if (c == '\n' || c == EOF) break;
@@ -99,33 +98,45 @@ int main() {
                 if (num == -1) break;
 
                 top = push(top, num);
+                count++;
             }
+            printf("Введённый стек (от вершины): ");
+            show(&top);
+            to_file(top, count);
         } else if (strcmp(mode, "1") == 0) {
             FILE *my_file = fopen("data.txt", "w"); 
             if (my_file == NULL) {
                 printf("Ошибка открытия файла!\n");
                 return 1;
             }
-            double res1 = tries_merge(1);
-            double res2 = tries_merge(2);
-            double res3 = tries_merge(3);
-            double res4 = tries_merge(4);
-            double res5 = tries_merge(5);
+            double res1 = tries_merge(5000);
+            double res2 = tries_merge(7500);
+            double res3 = tries_merge(9000);
+            double res4 = tries_merge(10000);
+            double res5 = tries_merge(100000);
 
             fprintf(my_file, "Сортировка слиянием:\n");
-            fprintf(my_file, "10 элементов: %lf\n", res1);
-            fprintf(my_file, "100 элементов: %lf\n", res2);
-            fprintf(my_file, "1000 элементов: %lf\n", res3);
+            fprintf(my_file, "5000 элементов: %lf\n", res1);
+            fprintf(my_file, "7500 элементов: %lf\n", res2);
+            fprintf(my_file, "9000 элементов: %lf\n", res3);
             fprintf(my_file, "10000 элементов: %lf\n", res4);
             fprintf(my_file, "100000 элементов: %lf\n", res5);
 
+            double r1 = tries_sort_direction(5000);
+            double r2 = tries_sort_direction(7500);
+            double r3 = tries_sort_direction(9000);
+            double r4 = tries_sort_direction(10000);
+            double r5 = tries_sort_direction(100000);
+
+            fprintf(my_file, "Сортировка прямого включения:\n");
+            fprintf(my_file, "5000 элементов: %lf\n", r1);
+            fprintf(my_file, "7500 элементов: %lf\n", r2);
+            fprintf(my_file, "9000 элементов: %lf\n", r3);
+            fprintf(my_file, "10000 элементов: %lf\n", r4);
+            fprintf(my_file, "100000 элементов: %lf\n", r5);
+            
+
             fclose(my_file); 
-            printf("Сортировкой прямого включения:\n");
-            /*printf("10 элементов: %lf сек.\n", tries_sort_direction(1));
-            printf("100 элементов: %lf сек.\n", tries_sort_direction(2));
-            printf("1000 элементов: %lf сек.\n", tries_sort_direction(3));
-            printf("10000 элементов: %lf сек.\n", tries_sort_direction(4));
-            printf("100000 элементов: %lf сек.\n", tries_sort_direction(5));*/
 
         }
 

@@ -18,26 +18,43 @@ OBJ* push(OBJ* top, int data) {
     return ptr;
 }
 OBJ* pop(OBJ* top) {
-    if (top == NULL) {
-        return top;
-    }
-    printf("Удален элемент: %d\n", top->data);
+    if (top == NULL) return top;
     OBJ* ptr_next = top->next;
     free(top);
     return ptr_next;
 }
-void show(const OBJ* top) {
-    printf("\n");
-    const OBJ* current = top;
-    while (current != NULL) {
-        printf("%d ", current->data);
-        current = current->next;
+void next(OBJ** top, OBJ** temporary) {
+    if (*top == NULL) return;
+    *temporary = push(*temporary, (*top)->data);
+    *top = pop(*top);
+}
+void show(OBJ** top) {
+    if (*top == NULL) {
+        puts("пуст");
+        return;
+    }
+
+    OBJ* temporary = NULL;
+    int size = 0;
+    int first = 1;
+    for (; *top != NULL; size++, first = 0) {
+        if (!first) putchar(' ');
+        int value = (*top)->data;
+        temporary = push(temporary, value);
+        *top = pop(*top);
+        printf("%d", value);
+    }
+
+    putchar('\n');
+    for (int i = 0; i < size; i++) {
+        int value = temporary->data;
+        *top = push(*top, value);
+        temporary = pop(temporary);
     }
 }
 int get_num() {
     int c;
     int res_num = 0;
-    int degree = 0;
     while ((c = getchar()) == ' ');
     if (c == '\n' || c == EOF)
         return -1;
@@ -56,12 +73,12 @@ int get_num() {
 }
 void clean_stack(OBJ* top) {
     while (top != NULL) {
-        OBJ* tmp = top;
-        top = top->next;
-        free(tmp);
+        top = pop(top);
     }
 }
 OBJ* stack() {
     OBJ* top = NULL;
     return top;
 }
+
+
