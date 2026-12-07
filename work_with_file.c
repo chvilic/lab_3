@@ -1,19 +1,28 @@
 #include <stdio.h>
 #include "utils.h"
-void to_file(OBJ* top, int count) {
-    FILE *my_file = fopen("data.txt", "w");
+int to_file(FILE* file, const OBJ* top) {
+    while (top != NULL) {
+        char separator = top->next == NULL ? '\n' : ' ';
+        if (fprintf(file, "%d%c", top->data, separator) < 0) {
+            return 0;
+        }
+        top = top->next;
+    }
+    return 1;
+}
+
+void from_file(char* file_name) {
+    FILE *my_file = fopen(file_name, "r");
     if (my_file == NULL) {
         printf("ошибка при открытии файла\n");
+        return;
     }
-
-    for (int i = 0; i < count; i++) {
-        if (my_file != NULL) {
-            fprintf(my_file, "%d ", top->data);
-        }
-        top = pop(top);
+    int c;
+    while ((c = fgetc(my_file)) != EOF) {
+        putchar(c);
     }
-
-    if (my_file != NULL) {
-        fclose(my_file);
+    if (ferror(my_file)) {
+        fprintf(stderr, "Не удалось прочитать файл %s\n", file_name);
     }
+    fclose(my_file);
 }

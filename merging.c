@@ -2,14 +2,7 @@
 #include <stdlib.h>
 #include "utils.h"
 
-OBJ* reverse_stack(OBJ* top) {
-    OBJ* res = NULL;
-    while (top) {
-        res = push(res, top->data);
-        top = pop(top);
-    }
-    return res;
-}
+
 
 OBJ* merge(OBJ* one, OBJ* two) {
     OBJ* res = NULL;
@@ -30,7 +23,12 @@ OBJ* merge(OBJ* one, OBJ* two) {
         res = push(res, two->data);
         two = pop(two);
     }
-    return reverse_stack(res);
+    OBJ* res1 = NULL;
+    while (res) {
+        res1 = push(res1, res->data);
+        res = pop(res);
+    }
+    return res1;
 }
 
 OBJ* split_and_merge(OBJ* top) {

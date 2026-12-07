@@ -56,19 +56,19 @@ int get_num() {
     int c;
     int res_num = 0;
     while ((c = getchar()) == ' ');
-    if (c == '\n' || c == EOF)
+    if (c == '\n')
         return -1;
     
     while (isdigit(c)) {
         res_num = res_num*10 + (c - '0');
         c = getchar();
     }
-    if (c != ' ' && c != '\n' && c != EOF) {
+    if (c != ' ' && c != '\n') {
         printf("Вы ввели что-то не то\n");
         while (c != '\n' && c != EOF) c = getchar();
         return -1;
     }
-    if (c == '\n' || c == EOF) ungetc(c, stdin);
+    if (c == '\n') ungetc(c, stdin);
     return res_num;
 }
 void clean_stack(OBJ* top) {
@@ -80,5 +80,4 @@ OBJ* stack() {
     OBJ* top = NULL;
     return top;
 }
-
 

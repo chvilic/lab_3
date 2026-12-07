@@ -54,16 +54,32 @@ int stack_len(OBJ** top) {
 
     return n;
 }
-int main() {
+int main(int argc, char* argv[]) {
     system("chcp 65001");
     srand(time(NULL));
     char flag[10];
     char flag_mode[10];
     int c;
     char mode[10];
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--file") == 0) {
+            if (i + 1 >= argc) {
+                printf("Ошибка: не указан путь к файлу после --file\n");
+                break;
+            }
+            from_file(argv[i + 1]);
+            break;
+        }
+    }
+    FILE* data_file = fopen("data.txt", "w");
+    if (data_file == NULL) {
+        fprintf(stderr, "Не удалось открыть data.txt\n");
+    }
+
     while (1) {
         printf("\nВведите '0' чтобы выйти, '1' чтобы продолжить: ");
         if (scanf(" %9s", flag) != 1) {
+            if (feof(stdin) || ferror(stdin)) break;
             clean_input();
             printf("Ошибка ввода\n");
             continue;
@@ -79,15 +95,14 @@ int main() {
         }
         printf("Введите 1, если хотите рандомно генерировать данные. 2 - если вводите с консоли\n");
         if (scanf(" %9s", mode) != 1) {
+            if (feof(stdin) || ferror(stdin)) break;
             clean_input();
             printf("Ошибка ввода\n");
             continue;
         }
         clean_input();
-        /* Добавление чисел в стек*/
         OBJ* top = stack();
         if (strcmp(mode, "2") == 0) {
-            int count = 0;
             printf("Введите числа через пробел и нажмите Enter\n");
             while (1) {
                 c = getchar();
@@ -98,16 +113,28 @@ int main() {
                 if (num == -1) break;
 
                 top = push(top, num);
-                count++;
             }
             printf("Введённый стек (от вершины): ");
             show(&top);
-            to_file(top, count);
+            if (top == NULL) continue;
+            if (data_file == NULL) {
+                fprintf(stderr, "Не удалось сохранить стек: data.txt не открыт\n");
+                clean_stack(top);
+                continue;
+            }
+            int saved = to_file(data_file, top);
+            if (saved) {
+                top = sort_direct_connection(top);
+                saved = to_file(data_file, top);
+            }
+            clean_stack(top);
+            if (fflush(data_file) == EOF || !saved) {
+                fprintf(stderr, "Не удалось сохранить оба стека в data.txt\n");
+            }
         } else if (strcmp(mode, "1") == 0) {
-            FILE *my_file = fopen("data.txt", "w"); 
-            if (my_file == NULL) {
-                printf("Ошибка открытия файла!\n");
-                return 1;
+            if (data_file == NULL) {
+                fprintf(stderr, "Не удалось записать замеры: data.txt не открыт\n");
+                continue;
             }
             double res1 = tries_merge(5000);
             double res2 = tries_merge(7500);
@@ -115,12 +142,12 @@ int main() {
             double res4 = tries_merge(10000);
             double res5 = tries_merge(100000);
 
-            fprintf(my_file, "Сортировка слиянием:\n");
-            fprintf(my_file, "5000 элементов: %lf\n", res1);
-            fprintf(my_file, "7500 элементов: %lf\n", res2);
-            fprintf(my_file, "9000 элементов: %lf\n", res3);
-            fprintf(my_file, "10000 элементов: %lf\n", res4);
-            fprintf(my_file, "100000 элементов: %lf\n", res5);
+            fprintf(data_file, "Сортировка слиянием:\n");
+            fprintf(data_file, "5000 элементов: %lf\n", res1);
+            fprintf(data_file, "7500 элементов: %lf\n", res2);
+            fprintf(data_file, "9000 элементов: %lf\n", res3);
+            fprintf(data_file, "10000 элементов: %lf\n", res4);
+            fprintf(data_file, "100000 элементов: %lf\n", res5);
 
             double r1 = tries_sort_direction(5000);
             double r2 = tries_sort_direction(7500);
@@ -128,18 +155,20 @@ int main() {
             double r4 = tries_sort_direction(10000);
             double r5 = tries_sort_direction(100000);
 
-            fprintf(my_file, "Сортировка прямого включения:\n");
-            fprintf(my_file, "5000 элементов: %lf\n", r1);
-            fprintf(my_file, "7500 элементов: %lf\n", r2);
-            fprintf(my_file, "9000 элементов: %lf\n", r3);
-            fprintf(my_file, "10000 элементов: %lf\n", r4);
-            fprintf(my_file, "100000 элементов: %lf\n", r5);
-            
-
-            fclose(my_file); 
-
+            fprintf(data_file, "Сортировка прямого включения:\n");
+            fprintf(data_file, "5000 элементов: %lf\n", r1);
+            fprintf(data_file, "7500 элементов: %lf\n", r2);
+            fprintf(data_file, "9000 элементов: %lf\n", r3);
+            fprintf(data_file, "10000 элементов: %lf\n", r4);
+            fprintf(data_file, "100000 элементов: %lf\n", r5);
+            if (fflush(data_file) == EOF || ferror(data_file)) {
+                fprintf(stderr, "Не удалось записать замеры в data.txt\n");
+            }
         }
 
+    }
+    if (data_file != NULL && fclose(data_file) == EOF) {
+        fprintf(stderr, "Не удалось закрыть data.txt\n");
     }
     printf("До свидания\n");
     return 0;

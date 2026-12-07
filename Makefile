@@ -1,4 +1,4 @@
-.PHONY: all clean install uninstall
+.PHONY: all clean
 all: programm
 clean:
 	rm -rf main *.o
