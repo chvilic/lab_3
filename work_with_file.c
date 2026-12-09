@@ -1,14 +1,17 @@
 #include <stdio.h>
 #include "utils.h"
-int to_file(FILE* file, const OBJ* top) {
-    while (top != NULL) {
-        char separator = top->next == NULL ? '\n' : ' ';
-        if (fprintf(file, "%d%c", top->data, separator) < 0) {
+int to_file(FILE* file, OBJ** top) {
+    if (*top == NULL) return 1;
+
+    const char* separator = "";
+    while (*top != NULL) {
+        if (fprintf(file, "%s%d", separator, (*top)->data) < 0) {
             return 0;
         }
-        top = top->next;
+        pop(top);
+        separator = " ";
     }
-    return 1;
+    return fputc('\n', file) != EOF;
 }
 
 void from_file(char* file_name) {

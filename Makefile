@@ -1,10 +1,11 @@
+
 .PHONY: all clean
 all: programm
 clean:
-	rm -rf main *.o
+	rm -rf main *.o *.exe *.txt
 main.o: main.c utils.h
 	gcc -c -o main.o main.c
-stack_input.o: stack_input.c
+stack_input.o: stack_input.c utils.h
 	gcc -c -o stack_input.o stack_input.c
 merging.o: merging.c utils.h
 	gcc -c -o merging.o merging.c

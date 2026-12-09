@@ -2,10 +2,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-typedef struct tag_obj {
-    int data;
-    struct tag_obj* next;
-} OBJ;
+#include <limits.h>
+#include "utils.h"
 
 OBJ* push(OBJ* top, int data) {
     OBJ* ptr = malloc(sizeof(OBJ));
@@ -17,17 +15,19 @@ OBJ* push(OBJ* top, int data) {
     ptr->next = top;
     return ptr;
 }
-OBJ* pop(OBJ* top) {
-    if (top == NULL) return top;
-    OBJ* ptr_next = top->next;
-    free(top);
-    return ptr_next;
+int pop(OBJ** top) {
+    if (*top == NULL) {
+        fprintf(stderr, "Ошибка: нельзя снять элемент с пустого стека.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    OBJ* removed = *top;
+    int value = removed->data;
+    *top = removed->next;
+    free(removed);
+    return value;
 }
-void next(OBJ** top, OBJ** temporary) {
-    if (*top == NULL) return;
-    *temporary = push(*temporary, (*top)->data);
-    *top = pop(*top);
-}
+
 void show(OBJ** top) {
     if (*top == NULL) {
         puts("пуст");
@@ -39,41 +39,42 @@ void show(OBJ** top) {
     int first = 1;
     for (; *top != NULL; size++, first = 0) {
         if (!first) putchar(' ');
-        int value = (*top)->data;
+        int value = pop(top);
         temporary = push(temporary, value);
-        *top = pop(*top);
         printf("%d", value);
     }
 
     putchar('\n');
     for (int i = 0; i < size; i++) {
-        int value = temporary->data;
-        *top = push(*top, value);
-        temporary = pop(temporary);
+        *top = push(*top, pop(&temporary));
     }
 }
-int get_num() {
+int get_num(void) {
     int c;
-    int res_num = 0;
-    while ((c = getchar()) == ' ');
-    if (c == '\n')
-        return -1;
-    
+    do {
+        c = getchar();
+    } while (c == ' ');
+
+    if (c == '\n' || c == EOF) return -1;
+
+    int number = 0;
     while (isdigit(c)) {
-        res_num = res_num*10 + (c - '0');
+        int digit = c - '0';
+        if (number > (INT_MAX - digit) / 10) break;
+        number = number * 10 + digit;
         c = getchar();
     }
-    if (c != ' ' && c != '\n') {
-        printf("Вы ввели что-то не то\n");
+
+    if (c != ' ' && c != '\n' && c != EOF) {
         while (c != '\n' && c != EOF) c = getchar();
-        return -1;
+        return -2;
     }
     if (c == '\n') ungetc(c, stdin);
-    return res_num;
+    return number;
 }
 void clean_stack(OBJ* top) {
     while (top != NULL) {
-        top = pop(top);
+        pop(&top);
     }
 }
 OBJ* stack() {

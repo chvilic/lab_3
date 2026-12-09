@@ -37,29 +37,12 @@ void clean_input(void) {
     char buf[BUFFER];
     fgets(buf, sizeof(buf), stdin);
 }
-int stack_len(OBJ** top) {
-    int n = 0;
-    OBJ* temporary = NULL;
 
-    while (*top != NULL) {
-        temporary = push(temporary, (*top)->data);
-        *top = pop(*top);
-        n++;
-    }
-
-    while (temporary != NULL) {
-        *top = push(*top, temporary->data);
-        temporary = pop(temporary);
-    }
-
-    return n;
-}
 int main(int argc, char* argv[]) {
     system("chcp 65001");
     srand(time(NULL));
     char flag[10];
     char flag_mode[10];
-    int c;
     char mode[10];
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--file") == 0) {
@@ -93,7 +76,7 @@ int main(int argc, char* argv[]) {
             printf("Вы ввели что-то не то\n");
             continue;
         }
-        printf("Введите 1, если хотите рандомно генерировать данные. 2 - если вводите с консоли\n");
+        printf("Введите 1, если хотите рандомно генерировать данные. 2 - если вводите с консоли: ");
         if (scanf(" %9s", mode) != 1) {
             if (feof(stdin) || ferror(stdin)) break;
             clean_input();
@@ -103,18 +86,25 @@ int main(int argc, char* argv[]) {
         clean_input();
         OBJ* top = stack();
         if (strcmp(mode, "2") == 0) {
+            OBJ* original = stack();
             printf("Введите числа через пробел и нажмите Enter\n");
-            while (1) {
-                c = getchar();
-                if (c == '\n' || c == EOF) break;
-                ungetc(c, stdin);
-
-                int num = get_num();
-                if (num == -1) break;
-
+            int num;
+            while ((num = get_num()) >= 0) {
                 top = push(top, num);
+                if (data_file != NULL) {
+                    original = push(original, num);
+                }
+            }
+            if (num == -2) {
+                puts("Вы ввели что-то не то");
+                clean_stack(top);
+                clean_stack(original);
+                continue;
             }
             printf("Введённый стек (от вершины): ");
+            show(&top);
+            printf("Отсортированный стек: ");
+            top = split_and_merge(top);
             show(&top);
             if (top == NULL) continue;
             if (data_file == NULL) {
@@ -122,11 +112,11 @@ int main(int argc, char* argv[]) {
                 clean_stack(top);
                 continue;
             }
-            int saved = to_file(data_file, top);
+            int saved = to_file(data_file, &original);
             if (saved) {
-                top = sort_direct_connection(top);
-                saved = to_file(data_file, top);
+                saved = to_file(data_file, &top);
             }
+            clean_stack(original);
             clean_stack(top);
             if (fflush(data_file) == EOF || !saved) {
                 fprintf(stderr, "Не удалось сохранить оба стека в data.txt\n");
@@ -164,6 +154,8 @@ int main(int argc, char* argv[]) {
             if (fflush(data_file) == EOF || ferror(data_file)) {
                 fprintf(stderr, "Не удалось записать замеры в data.txt\n");
             }
+        } else {
+            puts("Ошибка ввода");
         }
 
     }
